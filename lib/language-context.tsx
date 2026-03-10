@@ -39,6 +39,7 @@ const translations: Translations = {
   home: { en: 'Home', ko: '홈' },
   quiz: { en: 'Quiz', ko: '퀴즈' },
   words: { en: 'Words', ko: '단어' },
+  leaderboard: { en: 'Ranks', ko: '순위' },
   score: { en: 'Score', ko: '점수' },
   loading: { en: 'Loading...', ko: '로딩중...' },
   noWords: { en: 'No words yet!', ko: '아직 단어가 없어요!' },

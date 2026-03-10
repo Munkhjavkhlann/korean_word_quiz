@@ -25,11 +25,19 @@ function AddWordContent() {
   const [success, setSuccess] = useState(false)
   const [showConfetti, setShowConfetti] = useState(false)
   const [recentWords, setRecentWords] = useState<{ korean: string; english: string }[]>([])
+  const [error, setError] = useState<string | null>(null)
+  const [shake, setShake] = useState(false)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!korean.trim() || !english.trim()) return
 
+    setError(null)
     setLoading(true)
     try {
       const res = await fetch('/api/words', {
@@ -37,6 +45,8 @@ function AddWordContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ korean: korean.trim(), english: english.trim() }),
       })
+
+      const data = await res.json()
 
       if (res.ok) {
         setRecentWords(prev => [{ korean: korean.trim(), english: english.trim() }, ...prev.slice(0, 4)])
@@ -48,12 +58,27 @@ function AddWordContent() {
           setSuccess(false)
           setShowConfetti(false)
         }, 2000)
+      } else if (res.status === 409 && data.errorType === 'duplicate') {
+        setError('This word already exists! Try a different one.')
+        setShake(true)
+        setTimeout(() => setShake(false), 600)
+      } else {
+        setError(data.error || 'Failed to add word')
+        setShake(true)
+        setTimeout(() => setShake(false), 600)
       }
     } catch (error) {
       console.error('Error adding word:', error)
+      setError('Something went wrong. Try again!')
+      setShake(true)
+      setTimeout(() => setShake(false), 600)
     } finally {
       setLoading(false)
     }
+  }
+
+  if (!mounted) {
+    return null
   }
 
   return (
@@ -140,10 +165,10 @@ function AddWordContent() {
           className={`w-full h-16 text-xl font-bold rounded-2xl shadow-lg flex items-center justify-center gap-2 ${
             !korean.trim() || !english.trim() || loading
               ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              : success 
-                ? 'bg-[#6EE7B7] text-white' 
+              : success
+                ? 'bg-[#6EE7B7] text-white'
                 : 'bg-[#FF6B9D] text-white'
-          }`}
+          } ${shake ? 'animate-shake' : ''}`}
           magneticStrength={0.2}
         >
           {loading ? (
@@ -164,6 +189,23 @@ function AddWordContent() {
             </>
           )}
         </MagneticButton>
+
+        {/* Error message */}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              className="bg-red-100 border-2 border-red-300 rounded-2xl p-4 text-center"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+            >
+              <p className="text-red-700 font-bold flex items-center justify-center gap-2">
+                <span className="text-xl">⚠️</span>
+                {error}
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.form>
 
       {/* Recently added with colorful cards */}

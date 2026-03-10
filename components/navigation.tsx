@@ -2,13 +2,14 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, BookOpen, PlusCircle, Sparkles, Globe } from 'lucide-react'
+import { Home, BookOpen, PlusCircle, Sparkles, Globe, Trophy } from 'lucide-react'
 import { useLanguage } from '@/lib/language-context'
 import { motion } from 'framer-motion'
 
 const navItems = [
   { href: '/', icon: Home, labelKey: 'home' },
   { href: '/quiz', icon: Sparkles, labelKey: 'quiz' },
+  { href: '/leaderboard', icon: Trophy, labelKey: 'leaderboard' },
   { href: '/words', icon: BookOpen, labelKey: 'words' },
   { href: '/add', icon: PlusCircle, labelKey: 'add' },
 ]
@@ -16,6 +17,7 @@ const navItems = [
 const navColors = [
   { active: 'bg-[#FF6B9D] text-white', hover: 'hover:bg-pink/20' },
   { active: 'bg-[#FBBF24] text-slate-800', hover: 'hover:bg-amber-100' },
+  { active: 'bg-orange-400 text-white', hover: 'hover:bg-orange-100' },
   { active: 'bg-[#7DD3FC] text-slate-800', hover: 'hover:bg-sky-100' },
   { active: 'bg-[#6EE7B7] text-slate-800', hover: 'hover:bg-emerald-100' },
 ]

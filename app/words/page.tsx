@@ -24,6 +24,11 @@ function WordsContent() {
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   useEffect(() => {
     fetchWords()
@@ -66,10 +71,14 @@ function WordsContent() {
     }
   }
 
-  const filteredWords = words.filter(word => 
-    word.korean.includes(searchTerm) || 
+  const filteredWords = words.filter(word =>
+    word.korean.includes(searchTerm) ||
     word.english.toLowerCase().includes(searchTerm.toLowerCase())
   )
+
+  if (!mounted) {
+    return null
+  }
 
   return (
     <div className="space-y-6 pb-4">

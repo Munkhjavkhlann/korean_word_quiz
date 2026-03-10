@@ -1,20 +1,28 @@
 import { NextResponse } from 'next/server'
 import { getRandomWords, getAllWords } from '@/lib/db'
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    // Get one word for the question
-    const questionWords = await getRandomWords(1)
-    
-    if (questionWords.length === 0) {
+    const { searchParams } = new URL(request.url)
+    const excludeIds = searchParams.get('excludeIds')?.split(',').map(Number).filter(id => !isNaN(id)) || []
+
+    // Get all words first
+    const allWords = await getAllWords()
+
+    if (allWords.length === 0) {
       return NextResponse.json({ error: 'No words available' }, { status: 404 })
     }
-    
+
+    // Filter out already seen words
+    const availableWords = allWords.filter(w => !excludeIds.includes(w.id))
+
+    // If no words available after filtering, reset and allow all words
+    const wordsToUse = availableWords.length > 0 ? availableWords : allWords
+
+    // Get random word for the question
+    const questionWords = wordsToUse.sort(() => Math.random() - 0.5).slice(0, 1)
     const question = questionWords[0]
-    
-    // Get all words for options (we need at least 4)
-    const allWords = await getAllWords()
-    
+
     if (allWords.length < 4) {
       // If not enough words, return with just the correct answer
       return NextResponse.json({
@@ -23,20 +31,20 @@ export async function GET() {
         correctIndex: 0
       })
     }
-    
+
     // Get 3 wrong options (excluding the correct answer)
     const wrongOptions = allWords
       .filter(w => w.id !== question.id)
       .sort(() => Math.random() - 0.5)
       .slice(0, 3)
       .map(w => w.english)
-    
+
     // Combine and shuffle options
     const options = [question.english, ...wrongOptions]
       .sort(() => Math.random() - 0.5)
-    
+
     const correctIndex = options.indexOf(question.english)
-    
+
     return NextResponse.json({
       question,
       options,
